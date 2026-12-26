@@ -323,8 +323,9 @@ async function skirtAndBack(to: Sculpt, bones: Bones): Promise<void> {
         await task.wait();
     }
     // Behind the slit lies a strip of cloth that belongs to the right flap.
-    const tuck = (u: number, v: number): number => 0.5 + (u - 0.5) * 0.074 * (1 - 0.96 * v), under = cloth(8, 20, (u, v) => bodyAt(tuck(u, v), mix(HEM(1) + 0.022, SLIT, v), -0.0085), 0.003, 0.09, 0.008);
-    lay(to, bones, under, WHITE, (x, y, z, u, v, load) => bones.body(x, y, z, Math.max(0.50001, tuck(u, v)), v, load), sides(8, 20, plain(CLOTH, 0.38), (p) => { lined(p); p.u = -1; p.v = -3; }, lining));
+    const tuck = (u: number, v: number): number => 0.5 + (u - 0.5) * 0.074 * (1 - 0.96 * v), low = Math.min(HEM(1) + 0.022, SLIT - 0.001), under = cloth(8, 20, (u, v) => bodyAt(tuck(u, v), mix(low, SLIT, v), -0.0085), 0.003, 0.09, 0.008);
+    // A coat that ends above the slit has none.
+    if (low === HEM(1) + 0.022) { lay(to, bones, under, WHITE, (x, y, z, u, v, load) => bones.body(x, y, z, Math.max(0.50001, tuck(u, v)), v, load), sides(8, 20, plain(CLOTH, 0.38), (p) => { lined(p); p.u = -1; p.v = -3; }, lining)); }
 
     /* the half belt and its loops */
     // Laid out in metres from the middle of the back, as the cloth on her left ends sooner.
@@ -340,7 +341,8 @@ async function skirtAndBack(to: Sculpt, bones: Bones): Promise<void> {
     /* the strip down the inner side of her left front edge: white tape, a grey zip on it, and a blue corner at the hem */
     const across = (y: number): number => mix(0.024, 0.0040, smoothstep(0.80, 1.09, y)), strip = (u: number, y: number, lift: number): Vector3 => bodyAt(0, y, lift - 0.0015).add(new Vector3(-0.965, 0, -0.262).multiplyScalar(across(y) * (1 - u) - 0.0015));
     // Each piece: from and to across the strip, height of its lower end at either side, of its upper end at either side, how far it lies on top, squares along it.
-    const pieces = [[0, 1, 0.237, 0.268, 1.095, 1.095, 0, 44], [0.20, 0.90, 0.296, 0.269, 1.075, 1.075, 0.0016, 40], [0.20, 0.90, 0.2445, 0.2665, 0.2955, 0.2685, 0.0016, 4]], dyes = [WHITE, ZIP, CORNER];
+    // The lower ends were measured with the front corner of the hem at 0.254 and go up and down with it.
+    const h = HEM(0) - 0.254, pieces = [[0, 1, 0.237 + h, 0.268 + h, 1.095, 1.095, 0, 44], [0.20, 0.90, 0.296 + h, 0.269 + h, 1.075, 1.075, 0.0016, 40], [0.20, 0.90, 0.2445 + h, 0.2665 + h, 0.2955 + h, 0.2685 + h, 0.0016, 4]], dyes = [WHITE, ZIP, CORNER];
     for (let k = 0; k < 3; k++) {
         const c = pieces[k], tape = cloth(4, c[7], (u, v) => strip(mix(c[0], c[1], u), mix(mix(c[2], c[3], u), mix(c[4], c[5], u), v), c[6]), 0.0014, 0.10, k === 2 ? 0.06 : 0.003);
         lay(to, bones, tape, dyes[k], (x, y, z, _u, v, load) => bones.body(x, y, z, 0, v, load), sides(4, c[7], (p) => { if (k === 1) { print(p, TAPE, p.v, p.u); } p.a = tone(CLOTH, 0.62); }, lining, white));
