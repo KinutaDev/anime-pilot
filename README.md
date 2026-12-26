@@ -48,6 +48,7 @@ Stills from the making-of film:
 | `models/gaits.ts`, `moves.ts` | Her paces and other moves |
 | `src/player/face.ts`, `toon.ts` | Eyes and face, two-tone light and outline |
 | `src/player/springs.ts` | Swinging hair and cloth |
+| [`prompt/`](prompt) | The original prompt and its pictures |
 
 `clay test tests/studio.ts --size 1000x1000 -- full bust face` photographs her from all sides.
 
@@ -59,10 +60,10 @@ Claude Code finds it by itself in a clone of this repo: give it your drawings an
 
 ## What is not computed on the spot
 
-- The drawings she was measured from are not in this repo. Comments that name one, such as `7-back.png`, only say where a number comes from.
+- She was measured from drawings, which are in [`prompt/`](prompt) with the message that started it all. Comments that name one, such as `7-back.png`, say where a number comes from.
 - The coat's folds and the prints on her belt and trousers are three small pictures in `assets/textures/`. The scripts in `tools/` draw two of them (Python with Pillow). The third is her emblem.
 - Bone names and their resting directions are those of Clay's starter mannequin, so clips made for it fit her.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE), except for the reference pictures in `prompt/`
