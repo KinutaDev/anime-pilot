@@ -2,7 +2,7 @@
 
 ## 1. Get drawings you can measure
 
-Needed, on a plain background, without perspective:
+Needed, without perspective, on a plain background in a colour the character does not wear (mid grey for white clothes, light grey for black ones):
 
 - **Full body: front, side, back.** Same scale, feet on the same line, arms a little away from the body.
 - **Head turnaround: front, three-quarter, side, back.** The face needs far more pixels than a full-body picture gives it.
@@ -10,7 +10,7 @@ Needed, on a plain background, without perspective:
 
 If the user has only one picture, ask for these. If they use an image generator, give them this to paste, with their picture attached:
 
-> Character turnaround sheet of this exact character: front, side and back view, full body, orthographic, no perspective, same scale, feet on one line, relaxed A-pose, neutral face. Flat even light, plain light grey background, no floor shadow, no text. Clean anime cel shading with thin dark outlines.
+> Character turnaround sheet of this exact character: front, side and back view, full body, orthographic, no perspective, same scale, feet on one line, relaxed A-pose, neutral face. Flat even light, plain mid-grey background, no floor shadow, no text. Clean anime cel shading with thin dark outlines.
 
 > Head and shoulders turnaround of the same character: front, three-quarter, side, back. Eyes level on one line. Same style and background.
 
@@ -38,10 +38,10 @@ You need one command that starts the engine without opening anything, sets the c
 
 | Engine | How |
 |---|---|
-| three.js, Babylon | Headless Chromium with Playwright: open `studio.html?view=front`, wait until the page sets `window.ready`, take a screenshot. Without a GPU add `--use-angle=swiftshader` |
+| three.js, Babylon | Headless Chromium with Playwright: open `studio.html?view=front`, wait until the page sets `window.ready`, take a screenshot. Without a GPU, WebGL has to be asked for: `--use-gl=angle --use-angle=swiftshader-webgl --enable-unsafe-swiftshader` (only for your own pages) |
 | Unity | `Unity -batchmode -projectPath . -executeMethod Studio.Shoot -quit`, camera into a RenderTexture, `EncodeToPNG`. Not `-nographics`: it draws nothing |
 | Godot 4 | `godot --path . --write-movie shots/f.png --fixed-fps 60 --quit-after 5 studio.tscn`. Not `--headless`: it draws nothing |
-| Unreal | `UnrealEditor-Cmd project map -game -RenderOffscreen` with a script that takes high-resolution shots |
+| Unreal | `UnrealEditor-Cmd project map -game -RenderOffscreen` with a script that takes high-resolution shots. `HighResShot` only sets a flag for the next frame, so wait a frame or more after each one, or only the last is saved |
 | Blender | `blender -b --python studio.py` |
 | Clay | `clay test tests/studio.ts`, see [clay.md](clay.md) |
 
@@ -65,7 +65,7 @@ python scripts/compare.py overlay "reference/heads.png@30,40,545,900" shots/face
 python scripts/compare.py sheet out/round7.png 4 480 before=old/face0.png after=shots/face0.png drawing=reference/face.png overlay=out/face.png
 ```
 
-In the overlay, dark lines that only the drawing has are cyan, those that only the render has are red, and grey means they agree. For a cut-off picture such as a bust, give the same two landmarks in both (crown and chin), or the scale will be wrong.
+In the overlay, dark lines that only the drawing has are cyan, those that only the render has are red, and grey means they agree. For a cut-off picture such as a bust, give the same two landmarks in both (crown and chin), or the scale will be wrong. The score counts all that lies inside the figure's outline; use it to compare rounds, and the picture to see what to change.
 
 - **Go from large to small**: silhouette, then big inner lines (jaw, hem, waist), then features, then colour. Fixing lashes on a head that is too wide is wasted work.
 - **Read the overlay as an instruction**: "cyan 6 px outside on both sides at the jaw, at 0.8 mm per pixel" means widen those two rows by 5 mm.

@@ -30,6 +30,15 @@ def mask(image, limit):
     return ImageChops.lighter(ImageChops.lighter(r, g), b).point(lambda v: 255 if v > limit else 0)
 
 
+def solid(m):
+    """The mask with everything inside the figure's outline filled in: pale cloth on a pale background would leave holes."""
+    w, h = m.size
+    wide = Image.new("L", (w + 2, h + 2), 0)
+    wide.paste(m, (1, 1))
+    ImageDraw.floodfill(wide, (0, 0), 128)
+    return wide.point(lambda v: 0 if v == 128 else 255).crop((1, 1, w + 1, h + 1))
+
+
 def figure(image, limit):
     m = mask(image, limit)
     box = m.getbbox()
@@ -76,7 +85,7 @@ def overlay(a):
         for step in (ref.height // 60, ref.height // 200, max(1, ref.height // 800)):
             _, dx, dy = min((off(dx + i * step, dy + j * step), dx + i * step, dy + j * step) for i in range(-4, 5) for j in (-1, 0, 1))
     laid = lay(dx, dy)
-    m, n = mask(ref, a.limit), mask(laid, a.limit)
+    m, n = solid(mask(ref, a.limit)), solid(mask(laid, a.limit))
     count = lambda i: i.histogram()[255]
     both, either = count(ImageChops.darker(m, n)), count(ImageChops.lighter(m, n))
     print(f"scale {k:.4f}; silhouettes agree {100 * both / max(1, either):.1f} %; only in the drawing {100 * (count(m) - both) / max(1, either):.1f} %; only in the render {100 * (count(n) - both) / max(1, either):.1f} %")
