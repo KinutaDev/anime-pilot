@@ -51,6 +51,12 @@ Stills from the making-of film:
 
 `clay test tests/studio.ts --size 1000x1000 -- full bust face` photographs her from all sides.
 
+## Make your own
+
+The repo includes a [Claude Code](https://claude.com/claude-code) skill, [`anime-character-in-code`](.claude/skills/anime-character-in-code/SKILL.md), with the method behind her: getting and measuring drawings, rendering without a window to compare and adjust, [shading](.claude/skills/anime-character-in-code/references/shading.md), [face and eyes](.claude/skills/anime-character-in-code/references/face.md), [body, hair, clothes and motion](.claude/skills/anime-character-in-code/references/body.md). It is written for any engine, and reads fine without Claude too.
+
+Claude Code finds it by itself in a clone of this repo: give it your drawings and ask for the character. To use it in another project, copy the folder into that project's `.claude/skills/`, or into `~/.claude/skills/` for all of them.
+
 ## What is not computed on the spot
 
 - The drawings she was measured from are not in this repo. Comments that name one, such as `7-back.png`, only say where a number comes from.
