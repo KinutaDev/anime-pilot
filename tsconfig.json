@@ -1,5 +1,22 @@
 {
-  "extends": "./.clay/types/tsconfig.json",
-  "include": ["**/*.ts", "**/*.tsx"],
-  "exclude": [".clay"]
+  "compilerOptions": {
+    "target": "ES2022",
+    "useDefineForClassFields": true,
+    "module": "ESNext",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "strict": true,
+    "baseUrl": ".",
+    "paths": {
+      "clay": ["src/shims/clay.ts"],
+      "clay/modeling": ["src/shims/clay-modeling.ts"]
+    }
+  },
+  "include": ["src/**/*.ts", "models/**/*.ts"],
+  "exclude": ["node_modules", "dist", ".clay", "tests", "main.ts"]
 }

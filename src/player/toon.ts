@@ -1,4 +1,4 @@
-import { BackSide, Color, Material, Mesh, PerspectiveCamera, ShaderMaterial, SkinnedMesh, Texture } from "three";
+import { BackSide, Color, Material, Mesh, PerspectiveCamera, ShaderMaterial, SkinnedMesh, Texture, UniformsLib, UniformsUtils } from "three";
 import { LAMPS, light } from "../world/light";
 import { AHEAD, FACE, Face, Features, MIDDLE, SIDE, TURNED } from "./face";
 import { BEND } from "./paint/hair";
@@ -31,6 +31,7 @@ function lit(): Light { return { uAura: { value: new Color(0, 0, 0) }, uKey: lig
 /** `bend` is GLSL that may still move `at`. */
 const vertex = (head: string, bend: string): string => `
 #include <common>
+#include <skinning_pars_vertex>
 #include <lights_pars_begin>
 #include <shadowmap_pars_vertex>
 ${LAMPS}
@@ -42,10 +43,16 @@ varying vec3 vLamp;
 ${head}
 void main() {
     vPaint = color; vArt = uv;
-    vec4 at = modelMatrix * vec4(position, 1.0);
+    #include <beginnormal_vertex>
+    #include <skinbase_vertex>
+    #include <skinnormal_vertex>
+    #include <begin_vertex>
+    #include <skinning_vertex>
+    vec4 at = modelMatrix * vec4(transformed, 1.0);
     ${bend}
+    vec4 worldPosition = at;
     vWorld = at.xyz;
-    vN = normalize((modelMatrix * vec4(normal, 0.0)).xyz);
+    vN = normalize((modelMatrix * vec4(objectNormal, 0.0)).xyz);
     vec3 transformedNormal = normalize((viewMatrix * vec4(vN, 0.0)).xyz);
     vec4 mvPosition = viewMatrix * at;
     vLamp = lamplight(mvPosition.xyz, transformedNormal);
@@ -59,8 +66,14 @@ void main() {
  *   vec3 finish(vec3 c, vec3 base, float kind, float lit, vec3 n, vec3 v)   adds highlights afterwards
  * They may read `vArt` (the uv; u below -0.5 means a plain spot), `vWorld`, `uMap` (the part's sheet) and set `gBright` (how far a spot may shine past white).
  */
-export function toon(paint: string, sheet: Texture, bend = ""): ShaderMaterial<Paint> {
-    return new ShaderMaterial({ uniforms: { ...lit(), uMap: { value: sheet }, uSide: SIDE, uAhead: AHEAD }, lights: true, vertexShader: vertex("uniform float uSide;\nuniform vec3 uAhead;", bend), fragmentShader: fragment("uniform sampler2D uMap;\n" + paint) });
+export function toon(paint: string, sheet: Texture, bend = ""): ShaderMaterial {
+    return new ShaderMaterial({
+        uniforms: { ...UniformsUtils.clone(UniformsLib.lights), ...lit(), uMap: { value: sheet }, uSide: SIDE, uAhead: AHEAD },
+        lights: true,
+        vertexColors: true,
+        vertexShader: vertex("uniform float uSide;\nuniform vec3 uAhead;", bend),
+        fragmentShader: fragment("uniform sampler2D uMap;\n" + paint),
+    });
 }
 
 /**
@@ -89,9 +102,11 @@ float tuck(vec3 at, vec2 spot) {
 }`;
 
 /** Paint for her face, whose features the shader draws. */
-export function toonFace(face: Face): ShaderMaterial<FacePaint> {
+export function toonFace(face: Face): ShaderMaterial {
     return new ShaderMaterial({
-        uniforms: { ...lit(), uCurve: face.uniforms.uCurve, uSlant: face.uniforms.uSlant, uClosed: face.uniforms.uClosed, uSide: face.uniforms.uSide, uAhead: face.uniforms.uAhead, uMiddle: face.uniforms.uMiddle, uBehind: face.uniforms.uBehind }, lights: true,
+        uniforms: { ...UniformsUtils.clone(UniformsLib.lights), ...lit(), uCurve: face.uniforms.uCurve, uSlant: face.uniforms.uSlant, uClosed: face.uniforms.uClosed, uSide: face.uniforms.uSide, uAhead: face.uniforms.uAhead, uMiddle: face.uniforms.uMiddle, uBehind: face.uniforms.uBehind },
+        lights: true,
+        vertexColors: true,
         vertexShader: vertex(CHEEK, "at.xyz -= uAhead * cheek(at.xyz, uv); at.xyz = mix(at.xyz, uMiddle, tuck(at.xyz, uv));"),
         fragmentShader: fragment(FACE + `
 float gDrawn;
@@ -109,6 +124,7 @@ vec3 finish(vec3 c, vec3 base, float kind, float lit, vec3 n, vec3 v) {
 function fragment(paint: string): string {
     return `
 #include <common>
+#include <packing>
 #include <lights_pars_begin>
 #include <shadowmap_pars_fragment>
 #include <shadowmask_pars_fragment>
@@ -178,8 +194,10 @@ void main() {
 
 /** The outline: the model's back, swollen a little and painted nearly black, warmer round skin. */
 const inkOf = (face: number, bend = "") => new ShaderMaterial({
-    uniforms: { uPixel: light.uPixel, uTurned: TURNED, uSide: SIDE, uAhead: AHEAD, uMiddle: MIDDLE, uFace: { value: face } }, side: BackSide,
+    uniforms: { uPixel: light.uPixel, uTurned: TURNED, uSide: SIDE, uAhead: AHEAD, uMiddle: MIDDLE, uFace: { value: face } }, side: BackSide, vertexColors: true,
     vertexShader: `
+#include <common>
+#include <skinning_pars_vertex>
 ${CHEEK}
 uniform float uPixel;
 uniform float uTurned;
@@ -188,9 +206,14 @@ varying vec4 vPaint;
 varying float vShown;
 void main() {
     vPaint = color;
-    vec4 at = modelMatrix * vec4(position, 1.0);
+    #include <beginnormal_vertex>
+    #include <skinbase_vertex>
+    #include <skinnormal_vertex>
+    #include <begin_vertex>
+    #include <skinning_vertex>
+    vec4 at = modelMatrix * vec4(transformed, 1.0);
     ${bend}
-    vec3 n = normalize((modelMatrix * vec4(normal, 0.0)).xyz);
+    vec3 n = normalize((modelMatrix * vec4(objectNormal, 0.0)).xyz);
     float far = distance(cameraPosition, at.xyz);
     vShown = 1.0;
     if (uFace > 0.5) {

@@ -341,6 +341,11 @@ const BLUE_BACK = [[84, 1345, -106], [100, 1300, -127], [116, 1250, -140], [128,
 
 /** Bones for the hair that swings, in the bound pose: `hair0` to `hair6` down her back from her right to her left, `hair7` and `hair8` before her left and right shoulder. */
 export function hairChains(): Chain[] {
+    // Keep repeated in-browser bakes identical to a fresh single-process bake:
+    // `hairChains()` runs before `buildHair()` populates `bone` and `lie`, and `springs.ts`'s
+    // `guide.depth` stops are tuned to these initial rest bone positions.
+    bone.fill(0);
+    lie.fill(0);
     const out: Chain[] = RIBS.map((q, i) => ({ name: "hair" + String(i), parent: "Head", points: JOINTS.map((y) => toModel(drape(q, y))) }));
     for (const side of [1, -1]) { out.push({ name: side > 0 ? "hair7" : "hair8", parent: "Head", points: LOCK_LINE.map(([y, x, z]) => toModel(new Vector3(x * side, y, z))) }); }
     return out;
