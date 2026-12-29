@@ -5,12 +5,12 @@ import { PAINT as COAT } from "./paint/coat";
 import { BEND, PAINT as HAIR } from "./paint/hair";
 import { PAINT as LEGS } from "./paint/legs";
 import { PAINT as TORSO } from "./paint/torso";
-import { Paint, dress, toon, toonFace } from "./toon";
+import { dress, toon, toonFace } from "./toon";
 
 function sheet(t: Texture): Texture { t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t; }
 
 /** Paints a freshly loaded model of her, which must still stand as it was built. Returns her face, to be updated once a frame, her meshes, `shine`, which gives all of her a light of her own, and `gear`, the paint of her belt and pistol. */
-export function paintPilot(model: Object3D): { face: Face; meshes: Mesh[]; shine: (light: Color) => void; gear: ShaderMaterial<Paint> } {
+export function paintPilot(model: Object3D): { face: Face; meshes: Mesh[]; shine: (light: Color) => void; gear: ShaderMaterial } {
     const head = model.getObjectByName("Head"), found: Mesh[] = [];
     if (head === undefined || head === null) { throw new Error("she has no head"); }
     const face = new Face(head, model), skin = toonFace(face);
